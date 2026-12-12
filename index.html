@@ -53,7 +53,7 @@ $('form').onsubmit = async e => {
     name: $('who').value.trim(),
     contact: $('how').value.trim() || null
   });
-  $('msg').textContent = error ? 'Something went wrong. Please try again.' : 'You are signed up!';
+   $('msg').textContent = error ? 'Error: ' + error.message : 'You are signed up!';
   if (!error) $('form').reset();
   $('go').disabled = false;
 };
