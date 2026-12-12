@@ -3,201 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Friends Robux Event</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<title>Event sign-up</title>
 <style>
-:root{--bg:#eaf6ee;--ink:#14213d;--coin:#ffcf33;--coral:#ff5d5d;--sky:#3a86ff}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:500 17px/1.5 'Bricolage Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
-header{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-h1,h2{font-weight:800;margin:0 0 12px;line-height:1.1}h1{font-size:2rem}h2{font-size:1.3rem}
-.card{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:20px;margin-bottom:24px}
-input,textarea{font:inherit;width:100%;padding:10px 12px;border:3px solid var(--ink);border-radius:10px;margin:6px 0 12px;background:#fff;color:var(--ink)}
-textarea{min-height:110px}
-button{font:inherit;font-weight:800;color:var(--ink);cursor:pointer;background:var(--coin);border:3px solid var(--ink);border-radius:10px;padding:8px 16px;box-shadow:3px 3px 0 var(--ink)}
-button:active{transform:translate(3px,3px);box-shadow:none}
-button.alt{background:#fff}
-:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-#tasks{white-space:pre-wrap}
-#clock{display:flex;gap:10px;font-weight:800}
-.u{flex:1;background:var(--ink);color:var(--coin);border-radius:10px;padding:12px 4px;text-align:center}
-.u b{display:block;font-size:2rem;line-height:1.1}.u span{font-size:.8rem;color:#fff;font-weight:500}
-ol{padding-left:28px;margin:0}ol li{padding:6px 0;border-bottom:2px dashed #c9d6cf}
-ol li span+span{float:right;font-weight:800}
-.err{color:#b3261e;min-height:1.4em;margin:0}
-#subs a{display:block;color:var(--sky);padding:4px 0}
+*{box-sizing:border-box}
+body{margin:0;font:500 17px/1.5 system-ui,sans-serif;background:#eaf6ee;color:#14213d}
+main{max-width:480px;margin:0 auto;padding:32px 16px}
+.card{background:#fff;border:3px solid #14213d;border-radius:14px;box-shadow:6px 6px 0 #14213d;padding:22px}
+h1{margin:0 0 8px;font-size:2rem;line-height:1.1}
+label{display:block;margin-top:14px;font-weight:700}
+input{width:100%;padding:10px 12px;margin-top:6px;font:inherit;border:3px solid #14213d;border-radius:10px}
+button{margin-top:18px;padding:10px 18px;font:inherit;font-weight:800;color:#14213d;background:#ffcf33;border:3px solid #14213d;border-radius:10px;box-shadow:3px 3px 0 #14213d;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #3a86ff;outline-offset:2px}
+#msg{min-height:1.5em;margin:14px 0 0;font-weight:700}
+.hp{position:absolute;left:-9999px}
 </style>
 </head>
 <body>
 <main>
-<header id="bar" hidden>
-  <h1>Friends Robux Event</h1>
-  <div><button id="adminBtn" class="alt" hidden>Admin</button> <button id="out" class="alt">Log out</button></div>
-</header>
-
-<section id="login" class="card" hidden>
-  <h1>Friends Robux Event</h1>
-  <p>Log in with the account your host made for you.</p>
-  <form id="loginForm">
-    <label>Email<input id="em" type="email" required autocomplete="username"></label>
-    <label>Password<input id="pw" type="password" required autocomplete="current-password"></label>
-    <button>Log in</button>
-    <p class="err" id="lerr" role="alert"></p>
-  </form>
-</section>
-
-<section id="home" hidden>
-  <div class="card"><h2>Today's tasks</h2><div id="tasks"></div></div>
-  <div class="card"><h2>Upload proof</h2>
-    <form id="upForm"><input id="file" type="file" accept="image/*" required>
-    <button>Upload</button><p class="err" id="uerr" role="status"></p></form>
+  <div class="card">
+    <h1>Event sign-up</h1>
+    <p>Enter your name and how we can reach you.</p>
+    <form id="form">
+      <label for="who">Name</label>
+      <input id="who" maxlength="40" required autocomplete="name">
+      <label for="how">Contact (optional)</label>
+      <input id="how" maxlength="80">
+      <input class="hp" id="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button id="go">Sign up</button>
+      <p id="msg" role="status"></p>
+    </form>
   </div>
-  <div class="card" id="wait"><h2>Next rank update in</h2><div id="clock"></div></div>
-  <div class="card" id="rank" hidden><h2>Ranking</h2><ol id="rows"></ol></div>
-</section>
-
-<section id="admin" hidden>
-  <div class="card"><h2>Tasks and timer</h2>
-    <label>Today's tasks<textarea id="tk"></textarea></label>
-    <label>Next rank update (your local time)<input id="nu" type="datetime-local"></label>
-    <button id="saveS">Save tasks and timer</button>
-  </div>
-  <div class="card"><h2>Ranking</h2>
-    <label>One player per line: name, points<textarea id="rk" placeholder="Sam, 120&#10;Alex, 95"></textarea></label>
-    <button id="pub">Publish ranking</button> <button id="hide" class="alt">Hide ranking (new round)</button>
-  </div>
-  <div class="card"><h2>Uploaded proof</h2><div id="subs"></div></div>
-  <p class="err" id="aerr" role="status"></p>
-  <button id="back" class="alt">Back to site</button>
-</section>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-// ---- FILL THESE IN (Supabase > Project Settings > API) ----
-const SUPABASE_URL = 'PASTE_PROJECT_URL';
-const SUPABASE_KEY = 'PASTE_ANON_PUBLIC_KEY';
-const ADMIN_EMAIL  = 'you@example.com';   // must match the email in setup.sql
-// -----------------------------------------------------------
+const SUPABASE_URL = 'https://urtrfnfbmwodvvizofkx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_kMDaJX8akr30TQCj4sqlYg_BdPhWsSz';
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let me = null, offset = 0, timer = null, settings = null;
 
-function show(v){ ['login','home','admin'].forEach(x => $(x).hidden = x !== v); $('bar').hidden = v === 'login'; }
-
-async function init(){
-  const { data } = await sb.auth.getSession();
-  me = data.session ? data.session.user : null;
-  me ? load() : show('login');
-}
-
-$('loginForm').onsubmit = async e => {
+$('form').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await sb.auth.signInWithPassword({ email: $('em').value, password: $('pw').value });
-  if (error) { $('lerr').textContent = error.message; return; }
-  init();
-};
-$('out').onclick = async () => { await sb.auth.signOut(); location.reload(); };
-
-async function load(){
-  $('adminBtn').hidden = me.email !== ADMIN_EMAIL;
-  const t = await sb.rpc('server_time');            // server clock, so device clocks can't cheat
-  offset = new Date(t.data) - Date.now();
-  const { data } = await sb.from('settings').select('*').eq('id', 1).single();
-  settings = data;
-  render(); show('home');
-}
-
-function render(){
-  $('tasks').textContent = settings.tasks || 'No tasks yet.';
-  clearInterval(timer);
-  if (settings.ranking_published) {
-    $('wait').hidden = true; $('rank').hidden = false; loadRank();
-  } else {
-    $('wait').hidden = false; $('rank').hidden = true; tick(); timer = setInterval(tick, 1000);
-  }
-}
-
-function tick(){
-  const left = settings.next_update ? new Date(settings.next_update) - (Date.now() + offset) : 0;
-  if (left <= 0) { $('clock').textContent = settings.next_update ? 'Updating soon…' : 'No update time set yet.'; return; }
-  const s = Math.floor(left / 1000);
-  const parts = [[Math.floor(s/86400),'days'],[Math.floor(s%86400/3600),'hours'],[Math.floor(s%3600/60),'min'],[s%60,'sec']];
-  $('clock').innerHTML = parts.map(([n,l]) => `<div class="u"><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
-}
-
-async function loadRank(){
-  const { data } = await sb.from('ranking').select('*').order('points', { ascending: false });
-  const ol = $('rows'); ol.replaceChildren();
-  (data || []).forEach(r => {
-    const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
-    a.textContent = r.username; b.textContent = r.points + ' pts'; li.append(a, b); ol.append(li);
+  if ($('trap').value) return;
+  $('go').disabled = true;
+  $('msg').textContent = 'Sending...';
+  const { error } = await sb.from('entries').insert({
+    name: $('who').value.trim(),
+    contact: $('how').value.trim() || null
   });
-}
-
-$('upForm').onsubmit = async e => {
-  e.preventDefault();
-  const f = $('file').files[0]; if (!f) return;
-  if (!f.type.startsWith('image/')) { $('uerr').textContent = 'Pick an image file.'; return; }
-  if (f.size > 5 * 1024 * 1024) { $('uerr').textContent = 'File is over 5 MB.'; return; }
-  const path = `${me.id}/${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`;
-  const up = await sb.storage.from('proofs').upload(path, f);
-  if (up.error) { $('uerr').textContent = up.error.message; return; }
-  const ins = await sb.from('submissions').insert({ email: me.email, file_path: path });
-  $('uerr').textContent = ins.error ? ins.error.message : 'Uploaded.';
-  if (!ins.error) $('upForm').reset();
+  $('msg').textContent = error ? 'Something went wrong. Please try again.' : 'You are signed up!';
+  if (!error) $('form').reset();
+  $('go').disabled = false;
 };
-
-// ---------- admin ----------
-$('adminBtn').onclick = async () => {
-  $('tk').value = settings.tasks || '';
-  $('nu').value = settings.next_update ? new Date(new Date(settings.next_update) - new Date().getTimezoneOffset()*60000).toISOString().slice(0,16) : '';
-  const { data } = await sb.from('ranking').select('*').order('points', { ascending: false });
-  $('rk').value = (data || []).map(r => `${r.username}, ${r.points}`).join('\n');
-  show('admin'); loadSubs();
-};
-$('back').onclick = load;
-
-$('saveS').onclick = async () => {
-  const v = $('nu').value;
-  const { error } = await sb.from('settings').update({ tasks: $('tk').value, next_update: v ? new Date(v).toISOString() : null }).eq('id', 1);
-  $('aerr').textContent = error ? error.message : 'Saved.';
-};
-
-$('pub').onclick = async () => {
-  const rows = $('rk').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
-    const i = l.lastIndexOf(',');
-    return { username: (i < 0 ? l : l.slice(0, i)).trim(), points: i < 0 ? 0 : (Number(l.slice(i + 1)) || 0) };
-  });
-  let r = await sb.from('ranking').delete().neq('id', -1);
-  if (!r.error && rows.length) r = await sb.from('ranking').insert(rows);
-  if (!r.error) r = await sb.from('settings').update({ ranking_published: true }).eq('id', 1);
-  $('aerr').textContent = r.error ? r.error.message : 'Ranking published.';
-  if (!r.error) settings.ranking_published = true;
-};
-
-$('hide').onclick = async () => {
-  const { error } = await sb.from('settings').update({ ranking_published: false }).eq('id', 1);
-  $('aerr').textContent = error ? error.message : 'Ranking hidden. Set tasks and a new timer.';
-  if (!error) settings.ranking_published = false;
-};
-
-async function loadSubs(){
-  const { data } = await sb.from('submissions').select('*').order('created_at', { ascending: false }).limit(50);
-  const box = $('subs'); box.replaceChildren();
-  for (const s of data || []) {
-    const u = await sb.storage.from('proofs').createSignedUrl(s.file_path, 600);
-    const a = document.createElement('a');
-    a.href = u.data ? u.data.signedUrl : '#'; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = `${s.email}, ${new Date(s.created_at).toLocaleString()}`;
-    box.append(a);
-  }
-  if (!box.children.length) box.textContent = 'Nothing uploaded yet.';
-}
-
-init();
 </script>
 </body>
 </html>
