@@ -8,8 +8,9 @@
 *{box-sizing:border-box}
 body{margin:0;font:500 17px/1.5 system-ui,sans-serif;background:#eaf6ee;color:#14213d}
 main{max-width:480px;margin:0 auto;padding:32px 16px}
-.card{background:#fff;border:3px solid #14213d;border-radius:14px;box-shadow:6px 6px 0 #14213d;padding:22px}
+.card{background:#fff;border:3px solid #14213d;border-radius:14px;box-shadow:6px 6px 0 #14213d;padding:22px;margin-bottom:28px}
 h1{margin:0 0 8px;font-size:2rem;line-height:1.1}
+h2{margin:0 0 12px;font-size:1.4rem}
 label{display:block;margin-top:14px;font-weight:700}
 input{width:100%;padding:10px 12px;margin-top:6px;font:inherit;border:3px solid #14213d;border-radius:10px}
 button{margin-top:18px;padding:10px 18px;font:inherit;font-weight:800;color:#14213d;background:#ffcf33;border:3px solid #14213d;border-radius:10px;box-shadow:3px 3px 0 #14213d;cursor:pointer}
@@ -17,6 +18,9 @@ button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:3px solid #3a86ff;outline-offset:2px}
 #msg{min-height:1.5em;margin:14px 0 0;font-weight:700}
 .hp{position:absolute;left:-9999px}
+ol{margin:0;padding-left:28px}
+ol li{padding:6px 0;border-bottom:2px dashed #c9d6cf}
+ol li span+span{float:right;font-weight:800}
 </style>
 </head>
 <body>
@@ -33,6 +37,12 @@ button:disabled{opacity:.6;cursor:wait}
       <button id="go">Sign up</button>
       <p id="msg" role="status"></p>
     </form>
+  </div>
+
+  <div class="card">
+    <h2>Today's ranking</h2>
+    <ol id="rows"></ol>
+    <p id="rnote"></p>
   </div>
 </main>
 
@@ -53,10 +63,26 @@ $('form').onsubmit = async e => {
     name: $('who').value.trim(),
     contact: $('how').value.trim() || null
   });
-   $('msg').textContent = error ? 'Error: ' + error.message : 'You are signed up!';
+  $('msg').textContent = error ? 'Something went wrong. Please try again.' : 'You are signed up!';
   if (!error) $('form').reset();
   $('go').disabled = false;
 };
+
+async function loadRanking() {
+  const { data, error } = await sb.from('daily_ranking').select('player, points').order('points', { ascending: false });
+  if (error) { $('rnote').textContent = 'Could not load the ranking.'; return; }
+  if (!data.length) { $('rnote').textContent = 'No ranking yet. Check back soon.'; return; }
+  data.forEach(r => {
+    const li = document.createElement('li');
+    const a = document.createElement('span');
+    const b = document.createElement('span');
+    a.textContent = r.player;
+    b.textContent = r.points + ' pts';
+    li.append(a, b);
+    $('rows').append(li);
+  });
+}
+loadRanking();
 </script>
 </body>
 </html>
